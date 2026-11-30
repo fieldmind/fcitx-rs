@@ -246,5 +246,15 @@ jobs:
           test "$(find dist -maxdepth 1 -name '*.rpm' | wc -l)" -eq 1
           test "$(find dist -maxdepth 1 -name '*.tar.gz' | wc -l)" -eq 1
           (cd dist && sha256sum *.deb *.pkg.tar.zst *.rpm *.tar.gz > SHA256SUMS)
+          notes=$(cat <<'EOF'
+          Version 0.2.0 targets one GNOME Wayland display. After installation,
+          each user must run **Enable fcitx-rs Input Method** once. The Debian
+          format package is built on Ubuntu 26.10. Arch Linux and Fedora 45
+          packages passed container install checks; desktop typing with those
+          exact artifacts has not been verified. The Qt 6 plugin must match
+          the distribution's Qt version. See README and
+          docs/RELEASE-READINESS.md for support details and limits.
+          EOF
+          )
           gh release create "$GITHUB_REF_NAME" dist/* \
-            --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+            --verify-tag --title "$GITHUB_REF_NAME" --notes "$notes" --generate-notes
