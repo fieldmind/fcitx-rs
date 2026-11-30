@@ -69,7 +69,9 @@ jobs:
             qt6-declarative-dev qml6-module-qtqml qml6-module-qtquick \
             qt6-wayland dbus-daemon
       - name: GTK3 and GTK4 typing
-        run: FCITX_TEST_GTK3=1 FCITX_TEST_MODULE_FOCUS=1 scripts/check-wayland-client-module.sh
+        run: |
+          cargo fetch --locked
+          FCITX_TEST_GTK3=1 FCITX_TEST_MODULE_FOCUS=1 scripts/check-wayland-client-module.sh
       - name: Qt Widgets and Quick typing
         run: FCITX_REQUIRE_QT_QUICK=1 scripts/check-qt6-wayland.sh
       - name: Native Wayland typing and restart
