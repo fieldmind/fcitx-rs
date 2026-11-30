@@ -47,6 +47,9 @@ chmod -R u=rwX,go=rX \
 printf 'fcitx-rs system installation v1\n' >"$prefix/.install-marker"
 query=${FCITX_GTK3_QUERY:-$(command -v gtk-query-immodules-3.0 || true)}
 if [ -z "$query" ]; then
+    query=$(command -v gtk-query-immodules-3.0-64 || true)
+fi
+if [ -z "$query" ]; then
     query=$(find /usr/lib -type f -name gtk-query-immodules-3.0 -print -quit 2>/dev/null)
 fi
 [ -n "$query" ] || { echo 'GTK3 module query is required' >&2; exit 1; }
