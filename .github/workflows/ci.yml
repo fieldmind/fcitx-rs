@@ -239,6 +239,7 @@ jobs:
       - name: Check assets and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           test "$(find dist -maxdepth 1 -name '*.deb' | wc -l)" -eq 1
           test "$(find dist -maxdepth 1 -name '*.pkg.tar.zst' | wc -l)" -eq 1
