@@ -1,6 +1,6 @@
 # Contributing
 
-fcitx-rs is an unreleased Rust input method. The current release target is
+fcitx-rs is a standalone Rust input method. The current release target is
 GNOME Wayland, with native input-method-v2 support on tested compositors.
 KWin/Plasma code is next-release work and is not included by the user
 installer. See [DESIGN.md](DESIGN.md) for the architecture and release gates.

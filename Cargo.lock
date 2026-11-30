@@ -613,7 +613,7 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "fcitx-adapter-wayland"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-config",
  "fcitx-core",
@@ -623,7 +623,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-config"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-core",
  "serde",
@@ -633,11 +633,11 @@ dependencies = [
 
 [[package]]
 name = "fcitx-core"
-version = "0.2.0-dev"
+version = "0.2.0"
 
 [[package]]
 name = "fcitx-daemon"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-adapter-wayland",
  "fcitx-config",
@@ -649,14 +649,14 @@ dependencies = [
 
 [[package]]
 name = "fcitx-frontend"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-config",
 ]
 
 [[package]]
 name = "fcitx-gtk3"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "cc",
  "fcitx-ipc",
@@ -669,7 +669,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-gtk4"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-core",
  "fcitx-ipc",
@@ -681,7 +681,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-ipc"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-core",
  "libc",
@@ -692,7 +692,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-kwin"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-core",
  "fcitx-ipc",
@@ -705,7 +705,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-panel"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "cairo-rs 0.21.5",
  "fcitx-core",
@@ -713,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-qt6"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-ipc",
  "fcitx-panel",
@@ -721,7 +721,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-service"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-config",
  "fcitx-core",
@@ -733,7 +733,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-settings"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-config",
  "fcitx-ipc",
@@ -742,7 +742,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-tray"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-ipc",
  "ksni",
@@ -750,7 +750,7 @@ dependencies = [
 
 [[package]]
 name = "fcitx-wayland"
-version = "0.2.0-dev"
+version = "0.2.0"
 dependencies = [
  "fcitx-core",
  "fcitx-panel",

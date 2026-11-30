@@ -1,4 +1,4 @@
-# Licensing review for the unreleased source
+# Licensing review
 
 fcitx-rs code uses LGPL-2.1-or-later; the repository root contains the
 LGPL 2.1 text. The bundled Pinyin source and derived dictionary are
@@ -20,9 +20,9 @@ libraries.
 The source installer builds those dependencies locally; it does not
 vendor their source in this repository. CI checks the inventory against
 the lockfile. The inventory records package declarations, not a legal
-review of the final binary or linked system libraries. Complete that
-review before a public binary release, and regenerate the inventory
-when the lockfile or target changes.
+review of the final binary or linked system libraries. Regenerate the
+inventory when the lockfile or target changes; review binary dependencies
+for each distribution package independently.
 
 Additional source data is documented in
 [dict/EXTRA-PROVENANCE.md](../dict/EXTRA-PROVENANCE.md). The AOSP PinyinIME

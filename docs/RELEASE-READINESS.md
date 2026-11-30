@@ -1,35 +1,30 @@
-# First release checklist
+# 0.2.0 release checks and limits
 
-Target: standalone fcitx-rs on one GNOME Wayland display. Default Pinyin and
-Keyboard (ABC) should work in newly opened supported GTK3/4 and Qt 6 fields
-without editing configuration or exporting environment variables. Plasma,
-extended desktops, and Debian archive upload are later work.
+Version 0.2.0 targets one GNOME Wayland display. Its own Rust daemon handles
+Pinyin, AOSP Pinyin, Wubi 86, keyboard input, composition, and candidates.
 
-## Verified locally
+## Verified
 
-- Docker-built package `0.2.0~dev20261129-2` passed LXC installation,
-  upgrade, file verification, daemon IPC, disable, and purge checks.
-- After host upgrade and a fresh GNOME login, the installed daemon, GTK3/4 and
-  Qt Widgets/Quick modules, candidate panels, and top-bar indicator worked.
-  Physical `shi,` typing committed exact `是，` in all four frontends. GTK3/4
-  also passed Shift switching, Tab focus transfer, and keyboard candidate
-  selection.
-- Isolated labwc and Sway runs passed native input-method-v2 typing and panel
-  tests. These do not establish GNOME or Plasma support by themselves.
+- The tagged GitHub Actions run must pass Rust tests, GTK3/4 and Qt 6 typing,
+  native Wayland integration, and Debian Docker build plus LXC install and
+  purge before the release job publishes assets.
+- Arch Linux and Fedora 45 release jobs build packages and check installation,
+  the daemon version command, and removal in their respective containers.
+- Earlier development packages passed an installed GNOME Wayland login with
+  physical keyboard typing in GTK3/4 and Qt Widgets/Quick, candidate panels,
+  Shift switching, and the top-bar indicator. This does not establish that
+  the exact 0.2.0 artifacts passed those desktop checks.
 
-## Before a public release
+## Known limits
 
-- Remove the one-time per-user **Enable fcitx-rs Input Method** requirement
-  after package installation, then test a clean GNOME account with no manual
-  environment setup or login cycle.
-- Verify disable, package removal, and prior desktop selection after a new
-  GNOME login.
-- Rebuild the final source and package from one revision; rerun CI, LXC, and
-  installed GNOME checks on those exact artifacts.
-- Check the Arch and Fedora packages in real GNOME sessions. Their release
-  jobs verify package installation and the daemon CLI, not desktop typing.
-- Finish the binary dependency and data-license review, choose a final
-  version, update the changelog, and publish the tested artifacts and source.
-
-**Verdict: not ready for public release.** Keep test results tied to the
-specific source revision or installed package that produced them.
+- Each user must run **Enable fcitx-rs Input Method** once after installing
+  the system package. No manual environment variables or logout are needed
+  for newly opened supported applications.
+- Arch Linux and Fedora package checks do not include a real GNOME login or
+  desktop typing. Test those artifacts in real sessions before recommending
+  them for general use.
+- The Qt 6 plugin uses a private ABI and must match the Qt version installed
+  by the distribution. Extended desktops and Plasma are outside 0.2.0.
+- Debian archive upload is separate from the GitHub `.deb` release asset.
+  The Rust dependency inventory records declared licenses; it is not a legal
+  review of every binary linkage on every distribution.

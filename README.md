@@ -6,10 +6,11 @@ implemented in Rust. Small GTK and Qt client modules connect applications to
 the daemon. It does not use an IBus daemon or an existing input method to
 process text.
 
-**Status:** development build, not a public release. The first release targets
-GNOME Wayland on one display. A local Debian package has passed installation,
-upgrade, and removal checks in LXC and typing checks in a GNOME session. The
-remaining release work is tracked in [Release readiness](docs/RELEASE-READINESS.md).
+**Status:** 0.2.0 targets GNOME Wayland on one display. Debian packaging has
+passed installation, upgrade, and removal checks in LXC; an earlier installed
+build passed typing checks in a GNOME session. The exact release artifacts
+have not passed desktop typing checks on every distribution. See
+[Release checks and limits](docs/RELEASE-READINESS.md).
 
 ## Use it on GNOME Wayland
 
@@ -47,8 +48,7 @@ there. No configuration file is needed for the defaults.
 
 Use **Disable fcitx-rs Input Method** from the application menu before
 removing the system package. It restores this user's previous GNOME input
-method selection. The package currently requires the one-time Enable action;
-removing that step is a release goal.
+method selection. Version 0.2.0 requires the one-time Enable action.
 
 GNOME's **Input Sources** page lists XKB layouts and IBus engines, not
 fcitx-rs sources. Use fcitx-rs Settings or its top-bar indicator to switch and

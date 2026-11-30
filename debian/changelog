@@ -1,3 +1,13 @@
+fcitx-rs (0.2.0-1) unstable; urgency=medium
+
+  * Publish the standalone GNOME Wayland input method and its built-in
+    Pinyin, AOSP Pinyin, Wubi 86, and keyboard sources.
+  * Ship GTK3, GTK4, and Qt 6 client modules, candidate panel, settings,
+    and top-bar indicator.
+  * Build and verify the local package in Docker and LXC.
+
+ -- ZH <zh@helio.to>  Sun, 29 Nov 2026 21:43:45 -0700
+
 fcitx-rs (0.2.0~dev20261129-2) UNRELEASED; urgency=medium
 
   * Restart the resident daemon after a package upgrade replaces its

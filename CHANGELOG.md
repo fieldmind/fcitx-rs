@@ -1,9 +1,8 @@
 # Changelog
 
-All notable changes to fcitx-rs are documented here. The current
-`0.2.0-dev` work is unreleased, and this checkout has no release tag.
+All notable changes to fcitx-rs are documented here.
 
-## Unreleased
+## 0.2.0 - 2026-11-29
 
 - The first GNOME release now explicitly supports a single display.
   Extended-desktop candidate placement and monitor hotplug are deferred.
