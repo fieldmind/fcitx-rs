@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/fcitx-core",
+    "crates/fcitx-frontend",
+    "crates/fcitx-service",
+    "crates/fcitx-panel",
+    "crates/fcitx-config",
+    "crates/fcitx-ipc",
+    "crates/fcitx-wayland",
+    "crates/fcitx-adapter-wayland",
+    "crates/fcitx-kwin",
+    "crates/fcitx-daemon",
+    "crates/fcitx-tray",
+    "crates/fcitx-settings",
+    "crates/fcitx-gtk4",
+    "crates/fcitx-gtk3",
+    "crates/fcitx-qt6",
+]
+
+[workspace.package]
+version = "0.2.0-dev"
+edition = "2021"
+license = "LGPL-2.1-or-later"

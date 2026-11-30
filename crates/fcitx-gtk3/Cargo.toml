@@ -1,0 +1,28 @@
+[package]
+name = "fcitx-gtk3"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The GTK3 client-side input module (M4, secondary). cdylib so the
+# GTK 3.24 module loader can open it as libfcitx_gtk3.so. The sys
+# crates carry the library version feature (v3_24, the GTK 3.24
+# installed on this machine). Linking the matching family is what
+# makes the module loadable: a GTK3 application resolves its
+# modules under a 3.0.0 scan path and refuses a module whose
+# library dependency belongs to another family.
+
+[lib]
+name = "fcitx_gtk3"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+libc = "0.2"
+fcitx-ipc = { path = "../fcitx-ipc" }
+fcitx-panel = { path = "../fcitx-panel" }
+gtk-sys = { version = "0.19", features = ["v3_24"] }
+gdk-sys = { version = "0.19", features = ["v3_24"] }
+
+[build-dependencies]
+cc = "1"
+pkg-config = "0.3"

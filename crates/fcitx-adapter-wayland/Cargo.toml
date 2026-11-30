@@ -1,0 +1,11 @@
+[package]
+name = "fcitx-adapter-wayland"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fcitx-core = { path = "../fcitx-core" }
+fcitx-config = { path = "../fcitx-config" }
+fcitx-frontend = { path = "../fcitx-frontend" }
+fcitx-wayland = { path = "../fcitx-wayland" }

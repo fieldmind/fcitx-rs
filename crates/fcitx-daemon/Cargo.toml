@@ -1,0 +1,25 @@
+[package]
+name = "fcitx-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "fcitxd"
+path = "src/main.rs"
+
+[features]
+default = ["wayland"]
+wayland = ["dep:fcitx-adapter-wayland"]
+
+[dependencies]
+# The runtime owns the engine registry (fcitx-core) and the local IPC
+# listener (fcitx-ipc). The Wayland path is resolved by probing the
+# live session: the daemon consults it at startup and the default
+# invocation reports it.
+fcitx-service = { path = "../fcitx-service" }
+fcitx-config = { path = "../fcitx-config" }
+fcitx-ipc = { path = "../fcitx-ipc" }
+fcitx-frontend = { path = "../fcitx-frontend" }
+fcitx-adapter-wayland = { path = "../fcitx-adapter-wayland", optional = true }
+libc = "0.2"

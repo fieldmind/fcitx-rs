@@ -1,0 +1,6 @@
+{
+  "uuid": "indicator@fcitx-rs.local",
+  "name": "fcitx-rs Indicator",
+  "description": "Show the active fcitx-rs engine in the GNOME top bar",
+  "shell-version": ["51"]
+}

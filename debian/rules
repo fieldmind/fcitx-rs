@@ -1,0 +1,39 @@
+#!/usr/bin/make -f
+
+export CARGO_HOME = $(CURDIR)/debian/.cargo-home
+export CARGO_TARGET_DIR = $(CURDIR)/debian/.cargo-target
+export CARGO_NET_OFFLINE = true
+export CARGO_PROFILE_RELEASE_DEBUG = 2
+export CPPFLAGS = $(shell dpkg-buildflags --get CPPFLAGS)
+export CXXFLAGS = $(shell dpkg-buildflags --get CXXFLAGS)
+export LDFLAGS = $(shell dpkg-buildflags --get LDFLAGS)
+
+ifneq (,$(filter noopt,$(DEB_BUILD_OPTIONS)))
+export CARGO_PROFILE_RELEASE_OPT_LEVEL = 0
+endif
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	install -d $(CARGO_HOME)
+	install -m 644 debian/cargo-config.toml $(CARGO_HOME)/config.toml
+
+override_dh_auto_build:
+	cargo build --release --locked -p fcitx-daemon -p fcitx-tray -p fcitx-settings -p fcitx-gtk3 -p fcitx-gtk4
+	QT6_PLUGIN_OUT="$(CARGO_TARGET_DIR)/qt6-plugin" scripts/build-qt6-plugin.sh
+
+override_dh_auto_install:
+	FCITX_QT6_PREBUILT="$(CARGO_TARGET_DIR)/qt6-plugin" scripts/stage-system-package.sh debian/fcitx-rs
+	printf 'qt6:PrivateABI=qt6-base-private-abi (= %s)\n' "$$(cat $(CARGO_TARGET_DIR)/qt6-plugin/qt-version)" > debian/fcitx-rs.substvars
+
+override_dh_auto_clean:
+	rm -rf -- debian/.cargo-home debian/.cargo-target
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cargo test --workspace --locked
+	scripts/check-dictionary.sh
+else
+	@true
+endif

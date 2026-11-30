@@ -1,0 +1,99 @@
+#!/bin/sh
+set -eu
+
+daemon=/usr/lib/fcitx-rs/bin/fcitxd
+test -x "$daemon"
+test -f /usr/share/fcitx-rs/dict/dictionary-aosp.txt
+test -f /usr/share/fcitx-rs/dict/dictionary-wubi.txt
+
+test_root=$(mktemp -d)
+daemon_pid=
+cleanup() {
+    if [ -n "$daemon_pid" ]; then
+        kill "$daemon_pid" 2>/dev/null || true
+        wait "$daemon_pid" 2>/dev/null || true
+    fi
+    rm -rf -- "$test_root"
+}
+trap cleanup EXIT HUP INT TERM
+
+mkdir "$test_root/runtime"
+chmod 700 "$test_root/runtime"
+cat >"$test_root/config.toml" <<'CONFIG'
+version = 1
+engines = ['pinyin', 'direct']
+[punctuation]
+style = 'ascii'
+[punctuation.by_source]
+pinyin = 'chinese'
+[hotkeys]
+toggle_direct = 'disabled'
+CONFIG
+export XDG_RUNTIME_DIR="$test_root/runtime"
+export FCITX_RS_CONFIG="$test_root/config.toml"
+export WAYLAND_DISPLAY=fcitx-no-compositor
+
+"$daemon" check-config
+"$daemon" run >"$test_root/daemon.out" 2>"$test_root/daemon.err" &
+daemon_pid=$!
+ready=0
+for _ in $(seq 1 100); do
+    if [ -f "$XDG_RUNTIME_DIR/fcitx-rs/socket" ]; then
+        ready=1
+        break
+    fi
+    if ! kill -0 "$daemon_pid" 2>/dev/null; then
+        cat "$test_root/daemon.err" >&2
+        exit 1
+    fi
+    sleep 0.05
+done
+if [ "$ready" -ne 1 ]; then
+    cat "$test_root/daemon.err" >&2
+    exit 1
+fi
+test "$("$daemon" engine --list)" = "$(printf 'pinyin\ndirect')"
+
+python3 - "$XDG_RUNTIME_DIR/fcitx-rs/socket" <<'PY'
+import json
+import socket
+import subprocess
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as pointer:
+    socket_path = pointer.read().strip()
+with socket.socket(socket.AF_UNIX) as client:
+    client.settimeout(5)
+    client.connect(socket_path)
+    reader = client.makefile("r", encoding="utf-8")
+    assert json.loads(reader.readline())["effect"] == "ready"
+
+    def request(frame):
+        client.sendall((json.dumps(frame) + "\n").encode())
+        commits = []
+        while True:
+            line = reader.readline()
+            assert line, "daemon disconnected during input"
+            effect = json.loads(line)
+            if effect["effect"] == "done":
+                return commits
+            if effect["effect"] == "commit":
+                commits.append(effect["text"])
+
+    request({"op": "focus"})
+    commits = []
+    for character in "shi,":
+        commits.extend(request({"op": "key", "keysym": ord(character),
+                                "modifiers": 0, "utf8": character}))
+    assert commits == ["是", "，"], commits
+    request({"op": "key", "keysym": 0xffe1, "modifiers": 1, "utf8": None})
+    request({"op": "key_release", "keysym": 0xffe1, "modifiers": 0})
+    assert subprocess.check_output(
+        ["/usr/lib/fcitx-rs/bin/fcitxd", "engine"], text=True
+    ).strip() == "pinyin", "disabled Shift tap changed source"
+PY
+
+kill "$daemon_pid"
+wait "$daemon_pid"
+daemon_pid=
+echo 'installed fcitx-rs daemon, IPC conversion, punctuation, and Shift setting passed'

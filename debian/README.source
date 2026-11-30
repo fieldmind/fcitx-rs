@@ -1,0 +1,20 @@
+This is an initial packaging draft for fcitx-rs, not an upload-ready Debian
+source package. The local binary builder is scripts/build-deb.sh.
+`debian/tests/smoke` exercises the installed
+daemon, IPC conversion, and a per-source punctuation override without a
+display server. It passed with the local binary under autopkgtest's null
+runner inside an Ubuntu 26.10 container; an archive-built Debian package
+still needs its own autopkgtest run.
+
+Before an archive upload:
+* Replace the local-only Maintainer address and add the upstream URL.
+* Ensure all Cargo dependencies are available through Debian's Rust
+  packaging workflow; an archive build must not fetch crates from the
+  network. The current workspace lockfile is not yet mapped to Debian
+  librust-* build dependencies.
+* Build and test on Debian unstable with distro Qt private headers; the
+  Qt input context uses a private ABI and must match its runtime.
+* Complete fresh-login, physical-key, visible-panel, and uninstall checks
+  on stock GNOME Wayland, then run lintian and autopkgtest.
+* File an ITP against wnpp once a public upstream URL and real maintainer
+  are available. ITA is only for adopting an existing Debian package.

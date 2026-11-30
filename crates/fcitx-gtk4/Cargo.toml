@@ -1,0 +1,31 @@
+[package]
+name = "fcitx-gtk4"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The GTK4 client-side input module (M4, primary). cdylib so the GIO
+# module loader can open it as libfcitx_gtk4.so; the plain lib shape
+# lets the gates inspect the same artifact the loader opens.
+#
+# The sys crates carry the minimum GTK library version feature (v4_14).
+# Version detection matters: a module linked against the wrong GTK family loads
+# into the wrong applications, and a module whose NEEDED entry is
+# not libgtk-4 will never be opened by a GTK4 client. The matrix
+# gate reads that NEEDED entry rather than trusting the directory
+# layout alone.
+
+[lib]
+name = "fcitx_gtk4"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+libc = "0.2"
+fcitx-ipc = { path = "../fcitx-ipc" }
+fcitx-core = { path = "../fcitx-core" }
+fcitx-panel = { path = "../fcitx-panel" }
+gtk4-sys = { version = "0.11", features = ["v4_14"] }
+# GTK initializes in the host application, before loading the module.
+# The Rust GTK crate's per-library initialization flag cannot see that
+# host-side call, so the plugin must trust GTK's main-thread loader.
+gtk4 = { version = "0.11", features = ["v4_14", "unsafe-assume-initialized"] }

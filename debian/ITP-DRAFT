@@ -1,0 +1,21 @@
+To: submit@bugs.debian.org
+Subject: ITP: fcitx-rs -- standalone Rust input method for GNOME Wayland
+Package: wnpp
+Severity: wishlist
+
+* Package name    : fcitx-rs
+  Version         : 0.2.0
+  Upstream author : [maintainer name and reachable email]
+* URL             : [public upstream source URL]
+* License         : LGPL-2.1-or-later (code), Apache-2.0 and documented
+                    source-specific licenses for dictionary data
+  Programming Lang: Rust, C, C++, JavaScript
+  Description     : standalone Rust input method for GNOME Wayland
+
+ fcitx-rs provides a resident input method with native Pinyin, AOSP
+ Pinyin, and Wubi engines. GTK and Qt clients communicate directly with
+ its Rust daemon, which owns composition and candidate state. It also
+ provides a Rust settings window and a GNOME status indicator.
+
+This draft must be reviewed against a tested Debian package and completed
+with real maintainer and upstream details before submission.

@@ -1,0 +1,27 @@
+# Maintainer: ZH <zh@helio.to>
+pkgname=fcitx-rs
+pkgver=${FCITX_RELEASE_VERSION:?set FCITX_RELEASE_VERSION to the release tag version}
+pkgrel=1
+pkgdesc='Standalone Rust input method for GNOME Wayland'
+arch=('x86_64')
+url='https://github.com/fieldmind/fcitx-rs'
+license=('LGPL-2.1-or-later')
+depends=('gtk3' 'gtk4' 'qt6-base' 'wayland' 'libxkbcommon'
+         'python' 'python-gobject' 'dconf' 'gnome-shell')
+makedepends=('rust' 'pkgconf' 'gcc')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=("${FCITX_SOURCE_SHA256:?set FCITX_SOURCE_SHA256 to the source archive hash}")
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+    cargo build --release --locked \
+        -p fcitx-daemon -p fcitx-tray -p fcitx-settings \
+        -p fcitx-gtk3 -p fcitx-gtk4
+    QT6_PLUGIN_OUT="$PWD/target/qt6-plugin" scripts/build-qt6-plugin.sh
+}
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    FCITX_QT6_PREBUILT="$PWD/target/qt6-plugin" \
+        scripts/stage-system-package.sh "$pkgdir"
+}

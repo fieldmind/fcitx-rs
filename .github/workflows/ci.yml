@@ -1,0 +1,247 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rust:
+    name: Rust and repository checks
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libgtk-3-dev libgtk-4-dev \
+            libwayland-dev libxkbcommon-dev libglib2.0-dev \
+            libcairo2-dev libpango1.0-dev
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --locked --workspace
+      - name: Dictionary and dependency inventory
+        run: |
+          sha256sum -c dict/checksums.txt
+          scripts/check-dictionary.sh
+          python3 scripts/generate-third-party-rust.py --check
+      - name: Service and activation boundaries
+        run: |
+          python3 scripts/check-service-boundary.py
+          python3 scripts/check-system-session-bridge.py
+
+  wayland:
+    name: Wayland frontend integration
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compositor and toolkit dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libgtk-3-dev libgtk-4-dev \
+            libwayland-dev libwayland-bin wayland-protocols \
+            libxkbcommon-dev libxtst-dev labwc sway wtype grim \
+            xvfb fonts-noto-cjk qt6-base-dev qt6-base-private-dev \
+            qt6-declarative-dev qml6-module-qtqml qml6-module-qtquick \
+            qt6-wayland dbus-daemon
+      - name: GTK3 and GTK4 typing
+        run: FCITX_TEST_GTK3=1 FCITX_TEST_MODULE_FOCUS=1 scripts/check-wayland-client-module.sh
+      - name: Qt Widgets and Quick typing
+        run: FCITX_REQUIRE_QT_QUICK=1 scripts/check-qt6-wayland.sh
+      - name: Native Wayland typing and restart
+        run: FCITX_TEST_FOCUS=1 FCITX_TEST_RESTART=1 scripts/check-native-wayland.sh
+
+  release_version:
+    name: Validate release version
+    needs: [rust, wayland]
+    runs-on: ubuntu-26.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check tag and package versions
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            exit 0
+          fi
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${GITHUB_REF_NAME#v}
+          cargo_version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
+          debian_version=$(dpkg-parsechangelog -S Version)
+          test "$cargo_version" = "$version"
+          [[ "$debian_version" == "$version"-* ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Create source archive from tag commit
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          git archive --format=tar --prefix="fcitx-rs-$version/" "$GITHUB_SHA" |
+            gzip -n > "fcitx-rs-$version.tar.gz"
+          sha256sum "fcitx-rs-$version.tar.gz"
+      - uses: actions/upload-artifact@v7
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release-source
+          path: fcitx-rs-*.tar.gz
+          if-no-files-found: error
+
+  debian:
+    name: Debian package in Docker and LXC
+    needs: [rust, wayland, release_version]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build Debian package in Docker
+        run: scripts/build-deb-docker.sh
+      - name: Install, verify, and purge in LXC
+        run: |
+          deb=$(find target/dist -maxdepth 1 -type f -name 'fcitx-rs_*.deb' -print -quit)
+          test -n "$deb"
+          scripts/check-lxc-package.sh "$deb"
+      - uses: actions/upload-artifact@v7
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release-debian
+          path: target/dist/fcitx-rs_*.deb
+          if-no-files-found: error
+
+  arch:
+    name: Arch Linux package
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release_version
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    container: archlinux:base-devel
+    steps:
+      - name: Install build and runtime dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git rust pkgconf gtk3 gtk4 qt6-base wayland \
+            libxkbcommon python python-gobject dconf gnome-shell
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-source
+          path: packaging/arch
+      - name: Build and install package
+        env:
+          FCITX_RELEASE_VERSION: ${{ needs.release_version.outputs.version }}
+        run: |
+          source_archive="packaging/arch/fcitx-rs-$FCITX_RELEASE_VERSION.tar.gz"
+          export FCITX_SOURCE_SHA256=$(sha256sum "$source_archive" | cut -d' ' -f1)
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          runuser -u builder -- env \
+            HOME=/home/builder \
+            GITHUB_WORKSPACE="$GITHUB_WORKSPACE" \
+            FCITX_RELEASE_VERSION="$FCITX_RELEASE_VERSION" \
+            FCITX_SOURCE_SHA256="$FCITX_SOURCE_SHA256" \
+            bash -lc 'cd "$GITHUB_WORKSPACE/packaging/arch" && makepkg --noconfirm --cleanbuild'
+          pacman -U --noconfirm packaging/arch/fcitx-rs-*.pkg.tar.zst
+          /usr/lib/fcitx-rs/bin/fcitxd --version
+          pacman -R --noconfirm fcitx-rs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-arch
+          path: packaging/arch/fcitx-rs-*.pkg.tar.zst
+          if-no-files-found: error
+
+  fedora:
+    name: Fedora 45 RPM
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release_version
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    container: fedora:45
+    steps:
+      - name: Install build and runtime dependencies
+        run: |
+          dnf install -y \
+            git rpm-build rust cargo gcc gcc-c++ make pkgconf-pkg-config \
+            gtk3-devel gtk4-devel wayland-devel libxkbcommon-devel \
+            glib2-devel cairo-devel pango-devel \
+            qt6-qtbase-devel qt6-qtbase-private-devel \
+            python3-gobject dconf gnome-shell
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-source
+          path: .
+      - name: Build and install RPM
+        env:
+          FCITX_RELEASE_VERSION: ${{ needs.release_version.outputs.version }}
+        run: |
+          mkdir -p /root/rpmbuild/SOURCES
+          cp "fcitx-rs-$FCITX_RELEASE_VERSION.tar.gz" /root/rpmbuild/SOURCES/
+          rpmbuild -ba \
+            --define "fcitx_version $FCITX_RELEASE_VERSION" \
+            packaging/fedora/fcitx-rs.spec
+          rpm -Uvh /root/rpmbuild/RPMS/x86_64/fcitx-rs-*.rpm
+          /usr/lib/fcitx-rs/bin/fcitxd --version
+          rpm -e fcitx-rs
+          mkdir -p target/dist
+          cp /root/rpmbuild/RPMS/x86_64/fcitx-rs-*.rpm target/dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-fedora
+          path: target/dist/fcitx-rs-*.rpm
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [rust, wayland, release_version, debian, arch, fedora]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: Check assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(find dist -maxdepth 1 -name '*.deb' | wc -l)" -eq 1
+          test "$(find dist -maxdepth 1 -name '*.pkg.tar.zst' | wc -l)" -eq 1
+          test "$(find dist -maxdepth 1 -name '*.rpm' | wc -l)" -eq 1
+          test "$(find dist -maxdepth 1 -name '*.tar.gz' | wc -l)" -eq 1
+          (cd dist && sha256sum *.deb *.pkg.tar.zst *.rpm *.tar.gz > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

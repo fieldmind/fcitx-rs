@@ -1,0 +1,13 @@
+[package]
+name = "fcitx-tray"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "fcitx-tray"
+path = "src/main.rs"
+
+[dependencies]
+fcitx-ipc = { path = "../fcitx-ipc" }
+ksni = { version = "0.3.8", features = ["blocking", "ayatana"] }

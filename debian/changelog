@@ -1,0 +1,25 @@
+fcitx-rs (0.2.0~dev20261129-2) UNRELEASED; urgency=medium
+
+  * Restart the resident daemon after a package upgrade replaces its
+    executable, even when the new executable has identical bytes.
+
+ -- ZH <zh@helio.to>  Sun, 29 Nov 2026 19:21:26 -0700
+
+fcitx-rs (0.2.0~dev20261129-1) UNRELEASED; urgency=medium
+
+  * Repair an already-running GNOME session that still references modules
+    from a removed user-local installation.
+  * Preserve user learning data and clean up temporary compatibility links
+    after a new login or when the system package is disabled.
+  * Build the local binary package in Docker and verify install and purge
+    in an isolated LXC guest.
+
+ -- ZH <zh@helio.to>  Sun, 29 Nov 2026 19:01:54 -0700
+
+fcitx-rs (0.2.0~dev20261128-1) UNRELEASED; urgency=medium
+
+  * Initial Debian packaging draft for the GNOME Wayland release.
+  * Do not upload until the maintainer, upstream URL, Rust dependency
+    policy, Qt ABI, and release acceptance gates are resolved.
+
+ -- zp <zp@localhost>  Sat, 28 Nov 2026 08:40:00 -0800

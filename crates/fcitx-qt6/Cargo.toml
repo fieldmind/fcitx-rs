@@ -1,0 +1,13 @@
+[package]
+name = "fcitx-qt6"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "fcitx_qt6"
+crate-type = ["cdylib"]
+
+[dependencies]
+fcitx-ipc = { path = "../fcitx-ipc" }
+fcitx-panel = { path = "../fcitx-panel" }

@@ -1,0 +1,18 @@
+[package]
+name = "fcitx-kwin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "fcitx-kwin"
+path = "src/main.rs"
+
+[dependencies]
+fcitx-core = { path = "../fcitx-core" }
+fcitx-panel = { path = "../fcitx-panel" }
+fcitx-ipc = { path = "../fcitx-ipc" }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32.13", features = ["client", "unstable"] }
+xkbcommon = "0.8"
+tempfile = "3"

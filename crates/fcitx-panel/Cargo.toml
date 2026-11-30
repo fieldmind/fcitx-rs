@@ -1,0 +1,9 @@
+[package]
+name = "fcitx-panel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cairo-rs = { version = "0.21", features = ["freetype"] }
+fcitx-core = { path = "../fcitx-core" }

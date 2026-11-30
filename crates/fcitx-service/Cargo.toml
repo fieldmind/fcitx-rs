@@ -1,0 +1,13 @@
+[package]
+name = "fcitx-service"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fcitx-core = { path = "../fcitx-core" }
+fcitx-config = { path = "../fcitx-config" }
+fcitx-ipc = { path = "../fcitx-ipc" }
+fcitx-frontend = { path = "../fcitx-frontend" }
+xkeysym = "0.2"
+libc = "0.2"
