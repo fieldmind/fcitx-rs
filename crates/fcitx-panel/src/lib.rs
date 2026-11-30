@@ -504,8 +504,9 @@ mod tests {
 
     #[test]
     fn long_candidates_expand_columns_without_unbounded_popup_width() {
+        let long_candidate = "输入法候选词示例很长很长".repeat(8);
         let candidates = vec![
-            "输入法候选词示例很长很长".to_owned(),
+            long_candidate.clone(),
             "短词".to_owned(),
             "another long candidate phrase".to_owned(),
         ];
@@ -530,7 +531,12 @@ mod tests {
             cairo::FontWeight::Normal,
         );
         cr.set_font_size(18.0);
-        let label = fit_text(&cr, "1. 输入法候选词示例很长很长", MAX_COLUMN_WIDTH - 12.0).unwrap();
+        let label = fit_text(
+            &cr,
+            &format!("1. {long_candidate}"),
+            MAX_COLUMN_WIDTH - 12.0,
+        )
+        .unwrap();
         assert!(label.ends_with('…'));
         assert!(cr.text_extents(&label).unwrap().x_advance() <= MAX_COLUMN_WIDTH - 12.0);
     }
