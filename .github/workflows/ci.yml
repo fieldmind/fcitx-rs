@@ -207,16 +207,17 @@ jobs:
         env:
           FCITX_RELEASE_VERSION: ${{ needs.release_version.outputs.version }}
         run: |
-          mkdir -p /root/rpmbuild/SOURCES
-          cp "fcitx-rs-$FCITX_RELEASE_VERSION.tar.gz" /root/rpmbuild/SOURCES/
+          rpm_top=$(rpm --eval '%{_topdir}')
+          mkdir -p "$rpm_top/SOURCES"
+          cp "fcitx-rs-$FCITX_RELEASE_VERSION.tar.gz" "$rpm_top/SOURCES/"
           rpmbuild -ba \
             --define "fcitx_version $FCITX_RELEASE_VERSION" \
             packaging/fedora/fcitx-rs.spec
-          rpm -Uvh --nosignature /root/rpmbuild/RPMS/x86_64/fcitx-rs-"$FCITX_RELEASE_VERSION"-*.x86_64.rpm
+          rpm -Uvh --nosignature "$rpm_top"/RPMS/x86_64/fcitx-rs-"$FCITX_RELEASE_VERSION"-*.x86_64.rpm
           /usr/lib/fcitx-rs/bin/fcitxd --version
           rpm -e fcitx-rs
           mkdir -p target/dist
-          cp /root/rpmbuild/RPMS/x86_64/fcitx-rs-"$FCITX_RELEASE_VERSION"-*.x86_64.rpm target/dist/
+          cp "$rpm_top"/RPMS/x86_64/fcitx-rs-"$FCITX_RELEASE_VERSION"-*.x86_64.rpm target/dist/
       - uses: actions/upload-artifact@v7
         with:
           name: release-fedora
