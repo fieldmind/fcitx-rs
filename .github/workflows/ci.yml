@@ -171,13 +171,13 @@ jobs:
             FCITX_RELEASE_VERSION="$FCITX_RELEASE_VERSION" \
             FCITX_SOURCE_SHA256="$FCITX_SOURCE_SHA256" \
             bash -lc 'cd "$GITHUB_WORKSPACE/packaging/arch" && makepkg --noconfirm --cleanbuild'
-          pacman -U --noconfirm packaging/arch/fcitx-rs-*.pkg.tar.zst
+          pacman -U --noconfirm packaging/arch/fcitx-rs-"$FCITX_RELEASE_VERSION"-*.pkg.tar.zst
           /usr/lib/fcitx-rs/bin/fcitxd --version
           pacman -R --noconfirm fcitx-rs
       - uses: actions/upload-artifact@v7
         with:
           name: release-arch
-          path: packaging/arch/fcitx-rs-*.pkg.tar.zst
+          path: packaging/arch/fcitx-rs-${{ needs.release_version.outputs.version }}-*.pkg.tar.zst
           if-no-files-found: error
 
   fedora:
@@ -212,11 +212,11 @@ jobs:
           rpmbuild -ba \
             --define "fcitx_version $FCITX_RELEASE_VERSION" \
             packaging/fedora/fcitx-rs.spec
-          rpm -Uvh /root/rpmbuild/RPMS/x86_64/fcitx-rs-*.rpm
+          rpm -Uvh --nosignature /root/rpmbuild/RPMS/x86_64/fcitx-rs-"$FCITX_RELEASE_VERSION"-*.x86_64.rpm
           /usr/lib/fcitx-rs/bin/fcitxd --version
           rpm -e fcitx-rs
           mkdir -p target/dist
-          cp /root/rpmbuild/RPMS/x86_64/fcitx-rs-*.rpm target/dist/
+          cp /root/rpmbuild/RPMS/x86_64/fcitx-rs-"$FCITX_RELEASE_VERSION"-*.x86_64.rpm target/dist/
       - uses: actions/upload-artifact@v7
         with:
           name: release-fedora

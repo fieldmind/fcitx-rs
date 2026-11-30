@@ -9,6 +9,7 @@ license=('LGPL-2.1-or-later')
 depends=('gtk3' 'gtk4' 'qt6-base' 'wayland' 'libxkbcommon'
          'python' 'python-gobject' 'dconf' 'gnome-shell')
 makedepends=('rust' 'pkgconf' 'gcc')
+options=('!debug' '!lto')
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=("${FCITX_SOURCE_SHA256:?set FCITX_SOURCE_SHA256 to the source archive hash}")
 
